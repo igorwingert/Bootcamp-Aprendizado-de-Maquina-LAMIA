@@ -12,8 +12,9 @@ import json
 import csv
 import requests
 
+# config padrao utilizadas pelas tarefas da dag
 default_args = {
-    "owner" : "airflow",
+    "owner": "airflow",
     "start_date": datetime(2019, 12, 4),
     "depends_on_past": False,
     "email_on_failure": False,
@@ -25,6 +26,10 @@ default_args = {
 
 # Download forex rates according to the currencies
 # described in the file forex_currencies.csv
+
+# consulta a api e gera as taxas para as moedas definidas no arquivo csv
+
+
 def download_rates():
     indata = requests.get(
         'https://api.exchangeratesapi.io/v1/latest?access_key=api_censura_boas_praticas'
@@ -37,18 +42,23 @@ def download_rates():
         for row in reader:
             base = row['base']
             with_pairs = row['with_pairs'].split(' ')
-            outdata = {'base': base, 'rates': {}, 'last_update': indata['date']}
+            outdata = {'base': base, 'rates': {},
+                       'last_update': indata['date']}
             for pair in with_pairs:
-                outdata['rates'][pair] = indata['rates'][pair] / indata['rates'][base]
+                outdata['rates'][pair] = indata['rates'][pair] / \
+                    indata['rates'][base]
+            # salva cada resultado no arquivo que sera utilizado pelas proximas etapas
             with open('/usr/local/airflow/dags/files/forex_rates.json', 'a') as outfile:
                 json.dump(outdata, outfile)
                 outfile.write('\n')
 
-with DAG(dag_id="forex_data_pipeline",
-        schedule_interval="@daily",
-        default_args=default_args,
-        catchup=False) as dag:
 
+with DAG(dag_id="forex_data_pipeline",
+         schedule_interval="@daily",
+         default_args=default_args,
+         catchup=False) as dag:
+
+    # verifica se a api de cambio esta disponivel
     is_forex_rates_available = HttpSensor(
         task_id="is_forex_rates_available",
         method='GET',
@@ -58,7 +68,7 @@ with DAG(dag_id="forex_data_pipeline",
         poke_interval=5,
         timeout=20
     )
-
+    # verifica se o arquivo com as moedas esta disponivel
     is_forex_currencies_file_available = FileSensor(
         task_id="is_forex_currencies_file_available",
         fs_conn_id="forex_path",
@@ -67,11 +77,12 @@ with DAG(dag_id="forex_data_pipeline",
         timeout=20
     )
 
+    # executa a funcao que realiza o download das taxas
     downloading_rates = PythonOperator(
         task_id="downloading_rates",
         python_callable=download_rates
     )
-
+    # cria o diretorio no hdfs e envia o arquivo gerados
     saving_rates = BashOperator(
         task_id="saving_rates",
         bash_command="""
@@ -79,7 +90,7 @@ with DAG(dag_id="forex_data_pipeline",
             hdfs dfs -put -f $AIRFLOW_HOME/dags/files/forex_rates.json /forex
         """
     )
-    creating_forex_rates_table = HiveOperator(
+    creating_forex_rates_table = HiveOperator(  # cria a tabela que recebera os dados processados
         task_id="creating_forex_rates_table",
         hive_cli_conn_id="hive_conn",
         hql="""
@@ -99,13 +110,14 @@ with DAG(dag_id="forex_data_pipeline",
         """
     )
 
+    # executa o processamento dos dados utilizando spark
     forex_processing = SparkSubmitOperator(
         task_id="forex_processing",
         conn_id="spark_conn",
-        application="/usr/local/airflow/dags/scripts/forex_processing.py",
+        application="/usr/local/airflow/dags/scripts/forex_processing_aula.py",
         verbose=False
     )
-
+    # envia notificacoes apos a conclusao do processamento
     sending_email_notification = EmailOperator(
         task_id="sending_email",
         to="airflow_course@yopmail.com",
@@ -120,5 +132,5 @@ with DAG(dag_id="forex_data_pipeline",
         text="DAG forex_data_pipeline: DONE",
         channel="#airflow-exploit"
     )
-
+    # define a ordem de execucao das tarefas do pipeline
     is_forex_rates_available >> is_forex_currencies_file_available >> downloading_rates >> saving_rates >> creating_forex_rates_table >> forex_processing >> sending_email_notification >> sending_slack_notification

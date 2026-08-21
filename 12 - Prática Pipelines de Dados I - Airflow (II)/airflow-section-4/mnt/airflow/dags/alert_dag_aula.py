@@ -3,14 +3,18 @@ from airflow.operators.bash_operator import BashOperator
 
 from datetime import datetime, timedelta
 
+
 def on_success_task(dict):
     print("on_success_task")
     print(dict)
+
 
 def on_failure_task(dict):
     print("on_failure_task")
     print(dict)
 
+
+# define tentativas, tempo limite e callbacks para sucesso ou falha
 default_args = {
     'start_date': datetime(2019, 1, 1),
     'owner': 'Airflow',
@@ -23,17 +27,22 @@ default_args = {
     'on_success_callback': on_success_task,
     'execution_timeout': timedelta(seconds=60)
 }
+
+
 def on_success_dag(dict):
     print("on_success_dag")
     print(dict)
+
 
 def on_failure_dag(dict):
     print("on_failure_dag")
     print(dict)
 
+
 with DAG(dag_id='alert_dag', schedule_interval="0 0 * * *", default_args=default_args, catchup=True, dagrun_timeout=timedelta(seconds=25), on_success_callback=on_success_dag, on_failure_callback=on_failure_dag) as dag:
 
     # Task 1
+    # a primeira tarefa falha de proposito para testar os alertas
     t1 = BashOperator(task_id='t1', bash_command="exit 1")
 
     # Task 2

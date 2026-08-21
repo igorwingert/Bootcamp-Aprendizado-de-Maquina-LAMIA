@@ -5,6 +5,7 @@ from airflow.operators.dummy_operator import DummyOperator
 
 from datetime import timedelta, datetime
 
+# define o fuso utilizado para comparar o horario local com utc (deixei padrao)
 local_tz = pendulum.timezone("Europe/Paris")
 
 default_args = {
@@ -17,7 +18,8 @@ default_args = {
 
 with DAG(dag_id='tz_dag', schedule_interval="0 2 * * *", default_args=default_args) as dag:
     dummy_task = DummyOperator(task_id='dummy_task')
-    
+
+    # obtem as datas de execucao para analisar o comportamento do agendamento
     run_dates = dag.get_run_dates(start_date=dag.start_date)
     next_execution_date = run_dates[-1] if len(run_dates) != 0 else None
     

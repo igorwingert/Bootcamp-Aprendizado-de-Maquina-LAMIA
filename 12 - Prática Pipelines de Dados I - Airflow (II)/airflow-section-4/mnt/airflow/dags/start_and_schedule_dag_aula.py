@@ -10,16 +10,17 @@ default_args = {
     'retries': 3,
     'retry_delay': timedelta(minutes=5)
 }
+# configura a dag para executar a cada uma hora
 with DAG(dag_id='start_and_schedule_dag', schedule_interval=timedelta(hours=1), default_args=default_args) as dag:
-    
+
     # Task 1
     dummy_task_1 = DummyOperator(task_id='dummy_task_1')
-    
+
     # Task 2
     dummy_task_2 = DummyOperator(task_id='dummy_task_2')
-    
+
     dummy_task_1 >> dummy_task_2
-    
+
     # Logs to help you (printed from the web server logs)
     # Uncomment when you use the DAG, comment when not
     """run_dates = dag.get_run_dates(start_date=dag.start_date)
@@ -29,4 +30,4 @@ with DAG(dag_id='start_and_schedule_dag', schedule_interval=timedelta(hours=1), 
         dag._schedule_interval, 
         dag.latest_execution_date, 
         next_execution_date
-        ))""" 
+        ))"""

@@ -5,13 +5,11 @@ from datetime import datetime, timedelta
 
 default_args = {
     'start_date': datetime(2019, 1, 1),
-    'owner': 'Airflow',
-    'email': 'testedasilva@test.com',
-    'retries': 3,
-    'retry_delay': timedelta(minutes=5)
+    'owner': 'Airflow'
 }
 
-with DAG(dag_id='backfill', schedule_interval="0 0 * * *", default_args=default_args, catchup=False) as dag:
+# cria uma dag simples para ser carregada pelo dagbag
+with DAG(dag_id='project_a', schedule_interval="0 0 * * *", default_args=default_args, catchup=False) as dag:
     
     # Task 1
     bash_task_1 = BashOperator(task_id='bash_task_1', bash_command="echo 'first task'")
@@ -20,6 +18,3 @@ with DAG(dag_id='backfill', schedule_interval="0 0 * * *", default_args=default_
     bash_task_2 = BashOperator(task_id='bash_task_2', bash_command="echo 'second task'")
 
     bash_task_1 >> bash_task_2
-
-
-
