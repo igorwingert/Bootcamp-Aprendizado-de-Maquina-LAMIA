@@ -1,0 +1,11 @@
+.ipynb_checkpoints/
+__pycache__/
+checkpoint/
+cropped_faces_personA/
+cropped_faces_personB/
+personA/
+personB/
+data/
+
+person_images.zip
+*.pth
