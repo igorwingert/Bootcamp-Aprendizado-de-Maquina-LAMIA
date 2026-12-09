@@ -1,0 +1,27 @@
+0.824897 M parameters
+step 0: train loss 4.3503, val loss 4.3448
+step 500: train loss 2.4237, val loss 2.4325
+step 1000: train loss 2.2222, val loss 2.2506
+step 1500: train loss 2.0508, val loss 2.0985
+step 2000: train loss 1.9190, val loss 2.0024
+step 2500: train loss 1.8319, val loss 1.9383
+step 3000: train loss 1.7651, val loss 1.8882
+step 3500: train loss 1.7082, val loss 1.8478
+step 4000: train loss 1.6727, val loss 1.8207
+step 4500: train loss 1.6396, val loss 1.8025
+step 4999: train loss 1.6087, val loss 1.7753
+
+Bhen a riast Beas-land are knows your ands,
+Sirn 'twhick.
+Thou dufing faister.
+
+GRINCE:
+God, with name, how man of Edwast, have my call, to my stry recterp:
+Say, my he pare: by thee, ipost eye,
+brangly with or bessights, dowin of mist
+With we as not this let my beoes traitherission--
+But meent glemat not this livent any soverit in
+As itser a mal caffour deams!
+Where'ere newdo yours 'ngland most sorring? he
+compoge! WorWof you, fatkness you, will a pright thou hate almon
+agacle knect conscince bl
